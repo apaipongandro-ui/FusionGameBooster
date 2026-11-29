@@ -40,14 +40,14 @@ jobs:
         run: |
           if [ -f settings.gradle ] && [ -f app/build.gradle ]; then
             echo "dir=." >> "$GITHUB_OUTPUT"
-          elif [ -f FusionGameBooster_v2.2_Source.zip ]; then
+          elif [ -f FusionGameBooster_v2.3_SettingsHub_Source.zip ]; then
             mkdir -p project
-            unzip -o FusionGameBooster_v2.2_Source.zip -d project
+            unzip -o FusionGameBooster_v2.3_SettingsHub_Source.zip -d project
             test -f project/settings.gradle
             test -f project/app/build.gradle
             echo "dir=project" >> "$GITHUB_OUTPUT"
           else
-            echo "::error::Android project not found. Upload the extracted project files to repository root, or add FusionGameBooster_v2.2_Source.zip."
+            echo "::error::Android project not found. Upload the extracted project files to repository root, or add FusionGameBooster_v2.3_SettingsHub_Source.zip."
             exit 1
           fi
 
