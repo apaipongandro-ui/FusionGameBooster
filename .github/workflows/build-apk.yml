@@ -35,25 +35,31 @@ jobs:
         with:
           gradle-version: '8.2.1'
 
-      - name: Install Android SDK packages
+      - name: Extract Fusion v2.0
+        run: |
+          unzip -o FusionGameBooster_v2.0_CyberDesign_Source.zip -d project
+          test -f project/settings.gradle
+          test -f project/app/build.gradle
+
+      - name: Install Android SDK
         run: |
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Verify project
+        working-directory: project
         run: |
-          test -f settings.gradle
-          test -f build.gradle
-          test -f app/build.gradle
-          test -f app/src/main/AndroidManifest.xml
+          echo "Fusion Game Booster v2.0"
+          find app/src/main -type f
 
-      - name: Build debug APK
+      - name: Build APK
+        working-directory: project
         run: |
           gradle --no-daemon assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Fusion-Game-Booster-v2.0
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
