@@ -12,44 +12,65 @@ permissions:
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Mengambil source dari repository
       - name: Checkout source
         uses: actions/checkout@v4
 
+      # 2. Menyiapkan Java 17
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      # 3. Menyiapkan Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
 
+      # 4. Menyiapkan Gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2.1'
 
+      # 5. Mengekstrak source ZIP
       - name: Extract source ZIP
         run: |
-          unzip -o FusionGameBooster_v1.1_GitHubBuild.zip -d project
+          unzip -o FusionGameBooster_v1.1.1_EventFix.zip -d project
           test -f project/settings.gradle
+          test -f project/app/build.gradle
 
+      # 6. Memasang Android SDK
       - name: Install Android SDK packages
         run: |
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Build APK
+      # 7. Memeriksa struktur proyek
+      - name: Verify project
         working-directory: project
-        run: gradle --no-daemon assembleDebug
+        run: |
+          echo "Checking project files..."
+          ls -la
+          echo "Checking Kotlin source..."
+          find app/src/main/java -name "*.kt"
 
-      - name: Upload APK
+      # 8. Build APK
+      - name: Build debug APK
+        working-directory: project
+        run: |
+          gradle --no-daemon assembleDebug
+
+      # 9. Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Fusion-Game-Booster-debug
+          name: Fusion-Game-Booster-v1.1.1
           path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
