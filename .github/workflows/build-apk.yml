@@ -1,5 +1,4 @@
-
-name: Build Fusion Game Booster v2.1
+name: Build Fusion Game Booster v2.2
 
 on:
   workflow_dispatch:
@@ -25,44 +24,54 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2.1'
 
-      - name: Extract Fusion Source
-        run: |
-          unzip -o FusionGameBooster_v2.1_Source.zip -d project
-          test -f project/settings.gradle
-          test -f project/build.gradle
-          test -f project/app/build.gradle
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
-      - name: Install Android SDK
+      - name: Detect project layout
+        id: project
+        shell: bash
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          if [ -f settings.gradle ] && [ -f app/build.gradle ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f FusionGameBooster_v2.2_Source.zip ]; then
+            mkdir -p project
+            unzip -o FusionGameBooster_v2.2_Source.zip -d project
+            test -f project/settings.gradle
+            test -f project/app/build.gradle
+            echo "dir=project" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Android project not found. Upload the extracted project files to repository root, or add FusionGameBooster_v2.2_Source.zip."
+            exit 1
+          fi
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Verify project
-        working-directory: project
+        working-directory: ${{ steps.project.outputs.dir }}
         run: |
-          echo "Checking Fusion Game Booster v2.1"
-          cat settings.gradle
-          find app/src/main -type f
+          test -f settings.gradle
+          test -f build.gradle
+          test -f app/build.gradle
           test -f app/src/main/AndroidManifest.xml
+          echo "Fusion Game Booster v2.2 project structure OK"
 
       - name: Build Debug APK
-        working-directory: project
-        run: |
-          gradle --no-daemon assembleDebug
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Fusion-Game-Booster-v2.1
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          name: Fusion-Game-Booster-v2.2-debug
+          path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+          
