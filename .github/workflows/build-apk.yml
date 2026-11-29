@@ -38,9 +38,9 @@ jobs:
       - name: Extract Fusion Source
         run: |
           unzip -o FusionGameBooster_v2.1_Source.zip -d project
+          test -f project/settings.gradle
           test -f project/build.gradle
           test -f project/app/build.gradle
-          printf "rootProject.name = 'FusionGameBooster'\ninclude ':app'\n" > project/settings.gradle
 
       - name: Install Android SDK
         run: |
@@ -50,8 +50,8 @@ jobs:
         working-directory: project
         run: |
           echo "Checking Fusion Game Booster v2.1"
+          cat settings.gradle
           find app/src/main -type f
-          test -f settings.gradle
           test -f app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
